@@ -1,6 +1,10 @@
 package io.github.zzpby.tickcount.ui
 
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -57,38 +61,52 @@ fun SearchField(
     onScopeChange: (SearchScope) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        placeholder = { Text(stringResource(R.string.search_hint)) },
-        singleLine = true,
-        shape = androidx.compose.foundation.shape.CircleShape,
-        leadingIcon = {
-            SearchIcon(
-                size = 19.dp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    // A hand-built pill rather than OutlinedTextField: the Material field clips its
+    // text when squeezed below its 56dp design height, and this box is meant to be
+    // shorter than that. Same look — pill, hairline, accent border while typing.
+    var focused by remember { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(46.dp)
+            .clip(CircleShape)
+            .background(scheme.surfaceContainerHigh)
+            .border(
+                width = 1.dp,
+                color = if (focused) scheme.primary else scheme.outlineVariant,
+                shape = CircleShape,
             )
-        },
-        trailingIcon = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (query.isNotEmpty()) {
-                    ClearButton(onClick = { onQueryChange("") })
-                }
-                ScopePicker(scope = scope, onScopeChange = onScopeChange)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SearchIcon(size = 19.dp, color = scheme.onSurfaceVariant)
+        Spacer(Modifier.width(8.dp))
+        Box(modifier = Modifier.weight(1f)) {
+            if (query.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.search_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
             }
-        },
-        // A pill of its own colour rather than an outlined box: on a page this warm, a white
-        // pill with a hairline reads as something to type in, and the accent border on focus
-        // says where the typing is going without a second outline appearing.
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            cursorColor = MaterialTheme.colorScheme.primary,
-        ),
-        modifier = modifier.fillMaxWidth().height(46.dp),
-    )
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
+                cursorBrush = SolidColor(scheme.primary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { focused = it.isFocused },
+            )
+        }
+        if (query.isNotEmpty()) {
+            ClearButton(onClick = { onQueryChange("") })
+        }
+        ScopePicker(scope = scope, onScopeChange = onScopeChange)
+    }
 }
 
 @Composable

@@ -116,25 +116,26 @@ fun EventCard(
             }
 
             Spacer(Modifier.height(1.dp))
-            Text(
-                text = detailText,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                color = scheme.onSurfaceVariant,
-            )
-
-            // The tags get a line of their own rather than sharing one with the date: they
-            // are what someone searches by and what tells two similar countdowns apart.
-            if (event.tags.isNotEmpty()) {
-                Spacer(Modifier.height(2.dp))
+            // Date and tags share one line at one size: a third line for the tags made
+            // every card a line taller than the information it carried.
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = event.tags.joinToString("   "),
-                    style = MaterialTheme.typography.bodySmall,
+                    text = detailText,
+                    style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = accent,
+                    color = scheme.onSurfaceVariant,
                 )
+                if (event.tags.isNotEmpty()) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = event.tags.joinToString("   "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = accent,
+                    )
+                }
             }
         }
 
