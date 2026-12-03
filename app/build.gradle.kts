@@ -163,13 +163,13 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.zzpby.tickcount"
+        applicationId = "io.github.zzpby.tickcount.expiry"
         // java.time arrived in API 26 and the theme's windowLightNavigationBar in
         // 27, so 27 is the lowest floor that needs no desugaring, no compatibility
         // shim and no split of the theme files.
         minSdk = 27
         // Google Play requires new apps to target API 36+ since 2026-08-31.
-        targetSdk = 36
+        targetSdk = 34
         // A calendar version: year.month.day.sequence. The sequence starts at 1 on the first
         // conversation of a day and goes to 2 only after that day has been pushed once, so
         // work in progress keeps the number it already has. The version code stays one
@@ -177,8 +177,8 @@ android {
         // last two digits — 2026.11.07.1 becomes 26110701 — except that it must never go
         // backwards: 2026.10.24.2 had been built and installed as 26102402 before that release
         // was withdrawn, so its replacement took 26102403 rather than the formula's 26102401.
-        versionCode = 26112801
-        versionName = "2026.11.28.1"
+        versionCode = 26120307
+        versionName = "2026.12.03.7"
     }
 
     signingConfigs {
