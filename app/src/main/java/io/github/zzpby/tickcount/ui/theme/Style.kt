@@ -24,7 +24,7 @@ val PillShape = RoundedCornerShape(50)
 val Gutter = 20.dp
 
 /** The gap between two cards in a list. */
-val CardGap = 10.dp
+val CardGap = 4.dp
 
 /**
  * The one-pixel outline a card carries.
