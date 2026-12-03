@@ -30,4 +30,8 @@
     <color name="widget_outline">@color/widget_light_outline</color>
     <color name="widget_text_primary">@color/widget_light_text_primary</color>
     <color name="widget_text_secondary">@color/widget_light_text_secondary</color>
+    <!-- Urgency ink for the list widget's day counts; mid-tones that stay readable on
+         both the light and the dark panel. -->
+    <color name="widget_urgent">#E53935</color>
+    <color name="widget_warning">#FB8C00</color>
 </resources>
