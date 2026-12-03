@@ -145,6 +145,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Pins or unpins a countdown, which is what keeps it at the top of any list it
      * appears in.
      */
+    /**
+     * Marks the pre-expiry action as done: pushes the date forward by [days],
+     * repeating until the new date is after today, so an overdue item lands in
+     * the future rather than staying expired.
+     */
+    fun extendEvent(id: String, days: Int, today: LocalDate) {
+        val event = _events.value.firstOrNull { it.id == id } ?: return
+        if (days <= 0) return
+        var next = event.date.plusDays(days.toLong())
+        while (!next.isAfter(today)) {
+            next = next.plusDays(days.toLong())
+        }
+        // A renewed item is a fresh cycle: clear yearly-repeat/lunar so the stored date is the real one.
+        saveEvent(event.copy(date = next, repeatsYearly = false, lunarMonth = null, lunarDay = null, lunarLeap = false))
+    }
+
     fun togglePin(id: String) {
         val event = _events.value.firstOrNull { it.id == id } ?: return
         saveEvent(event.copy(pinned = !event.pinned))

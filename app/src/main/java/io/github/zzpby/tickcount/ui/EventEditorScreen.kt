@@ -116,6 +116,24 @@ fun EventEditorScreen(
     // Free-form detail, kept beside the title but read by no list or widget: this field
     // and the detail screen are the only places a note appears.
     var note by rememberSaveable(initial.id) { mutableStateOf(initial.note) }
+    var action by rememberSaveable(initial.id) { mutableStateOf(initial.action) }
+    var cycleDays by rememberSaveable(initial.id) { mutableStateOf(initial.cycleDays) }
+    // Custom cycle: on when the stored value is not one of the preset chips. The days
+    // are kept as typed text, like the batch numbers, so clearing the field to retype
+    // is not read as "no cycle" until the value is really unusable at save time.
+    var cycleCustom by rememberSaveable(initial.id) {
+        mutableStateOf(initial.cycleDays != null && initial.cycleDays !in CountdownEvent.CYCLE_OPTIONS)
+    }
+    var cycleCustomText by rememberSaveable(initial.id) {
+        mutableStateOf(
+            if (initial.cycleDays != null && initial.cycleDays !in CountdownEvent.CYCLE_OPTIONS)
+                initial.cycleDays.toString() else ""
+        )
+    }
+
+    /** The cycle the form currently describes: the custom number while custom is on. */
+    fun effectiveCycle(): Int? =
+        if (cycleCustom) cycleCustomText.toIntOrNull()?.takeIf { it in 1..3650 } else cycleDays
     // An ArrayList because that is what a Bundle can carry across a rotation, and
     // replaced rather than mutated on every edit, so the lint warning about a
     // mutable collection in state does not apply here.
@@ -158,6 +176,8 @@ fun EventEditorScreen(
     fun filledIn(): CountdownEvent = initial.copy(
         title = title.trim(),
         note = note.trim(),
+        action = action.trim(),
+        cycleDays = effectiveCycle(),
         tags = tags.toList(),
         date = date,
         time = if (timed) LocalTime.of(minuteOfDay / 60, minuteOfDay % 60) else null,
@@ -181,6 +201,10 @@ fun EventEditorScreen(
         batchCountText,
         title,
         note,
+        action,
+        cycleDays,
+        cycleCustom,
+        cycleCustomText,
         tags,
         epochDay,
         timed,
@@ -307,6 +331,87 @@ fun EventEditorScreen(
                     shape = FieldShape,
                     modifier = Modifier.fillMaxWidth(),
                 )
+
+                // Preset categories for expiry items: one tap adds it as the (single) category tag.
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.field_category),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CountdownEvent.PRESET_CATEGORIES.forEach { cat ->
+                        val selected = cat in tags
+                        AssistChip(
+                            onClick = {
+                                tags = if (selected) {
+                                    ArrayList(tags - cat)
+                                } else {
+                                    // Category is single-choice: drop any other preset category first.
+                                    ArrayList(tags.filterNot { it in CountdownEvent.PRESET_CATEGORIES } + cat)
+                                }
+                            },
+                            label = {
+                                Text(if (selected) "✓ $cat" else cat)
+                            },
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = action,
+                    onValueChange = { action = it.take(CountdownEvent.MAX_ACTION_LENGTH) },
+                    label = { Text(stringResource(R.string.field_action)) },
+                    placeholder = { Text(stringResource(R.string.field_action_placeholder)) },
+                    minLines = 1,
+                    maxLines = 3,
+                    shape = FieldShape,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.field_cycle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AssistChip(
+                        onClick = { cycleCustom = false; cycleDays = null },
+                        label = { Text((if (!cycleCustom && cycleDays == null) "✓ " else "") + stringResource(R.string.cycle_none)) },
+                    )
+                    CountdownEvent.CYCLE_OPTIONS.forEach { days ->
+                        AssistChip(
+                            onClick = { cycleCustom = false; cycleDays = days },
+                            label = {
+                                Text(
+                                    (if (!cycleCustom && cycleDays == days) "✓ " else "") +
+                                        if (days == 365) stringResource(R.string.cycle_year)
+                                        else stringResource(R.string.cycle_days, days)
+                                )
+                            },
+                        )
+                    }
+                    AssistChip(
+                        onClick = { cycleCustom = true },
+                        label = { Text((if (cycleCustom) "✓ " else "") + stringResource(R.string.cycle_custom)) },
+                    )
+                }
+                if (cycleCustom) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = cycleCustomText,
+                        onValueChange = { cycleCustomText = it.filter { ch -> ch.isDigit() }.take(4) },
+                        label = { Text(stringResource(R.string.field_cycle_custom)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        shape = FieldShape,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
 
                 TagEditor(
                     tags = tags,

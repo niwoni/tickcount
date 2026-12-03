@@ -17,7 +17,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +61,7 @@ fun EventDetailScreen(
     event: CountdownEvent,
     now: ZonedDateTime,
     onTogglePin: () -> Unit,
+    onExtend: ((Int) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val countdown = remember(now, event) { countdownTo(event.target(now.zone), now) }
@@ -174,6 +177,61 @@ fun EventDetailScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+            }
+        }
+
+        if (event.action.isNotBlank()) {
+            Spacer(Modifier.height(10.dp))
+            DetailCard {
+                Text(
+                    text = stringResource(R.string.field_action),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                SelectionContainer {
+                    Text(
+                        text = event.action,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+
+        if (event.cycleDays != null) {
+            Spacer(Modifier.height(10.dp))
+            DetailCard(
+                label = stringResource(R.string.field_cycle),
+                value = if (event.cycleDays == 365) stringResource(R.string.cycle_year)
+                        else stringResource(R.string.cycle_days, event.cycleDays),
+            )
+        }
+
+        if (onExtend != null) {
+            Spacer(Modifier.height(16.dp))
+            DetailCard {
+                Text(
+                    text = stringResource(R.string.field_action),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                val cycle = event.cycleDays
+                if (cycle != null) {
+                    Button(
+                        onClick = { onExtend(cycle) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.detail_done_extend))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { onExtend(30) }) { Text(stringResource(R.string.detail_extend_30)) }
+                    OutlinedButton(onClick = { onExtend(90) }) { Text(stringResource(R.string.detail_extend_90)) }
+                    OutlinedButton(onClick = { onExtend(365) }) { Text(stringResource(R.string.detail_extend_365)) }
                 }
             }
         }

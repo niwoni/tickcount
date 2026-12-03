@@ -303,6 +303,7 @@ fun TickCountApp(
                     event = detailEvent,
                     now = now,
                     onTogglePin = { viewModel.togglePin(detailEvent.id) },
+                    onExtend = { days -> viewModel.extendEvent(detailEvent.id, days, today) },
                 )
 
                 screen == AppScreen.HOME -> HomeScreen(

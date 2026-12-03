@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.zzpby.tickcount.R
 import io.github.zzpby.tickcount.domain.CountdownListEntry
 import io.github.zzpby.tickcount.domain.daysFromToday
@@ -86,7 +87,7 @@ fun EventCard(
             // A long press is the way to the three things a countdown's own screen does
             // without the trip into it; a tap still opens that screen.
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DayCount(
@@ -95,7 +96,7 @@ fun EventCard(
             accent = accent,
         )
 
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(10.dp))
 
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -107,14 +108,14 @@ fun EventCard(
                 }
                 Text(
                     text = event.title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = if (entry.isPast) scheme.onSurfaceVariant else scheme.onSurface,
                 )
             }
 
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(1.dp))
             Text(
                 text = detailText,
                 style = MaterialTheme.typography.bodyMedium,
@@ -126,7 +127,7 @@ fun EventCard(
             // The tags get a line of their own rather than sharing one with the date: they
             // are what someone searches by and what tells two similar countdowns apart.
             if (event.tags.isNotEmpty()) {
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(2.dp))
                 Text(
                     text = event.tags.joinToString("   "),
                     style = MaterialTheme.typography.bodySmall,
@@ -137,7 +138,7 @@ fun EventCard(
             }
         }
 
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(10.dp))
         Box(
             modifier = Modifier
                 .size(9.dp)
@@ -158,32 +159,37 @@ fun EventCard(
 private fun DayCount(days: Long, isPast: Boolean, accent: Color) {
     val scheme = MaterialTheme.colorScheme
 
-    Column(
-        modifier = Modifier.width(70.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        when (days) {
-            0L -> CountWord(stringResource(R.string.widget_today), accent)
-            1L -> CountWord(stringResource(R.string.widget_tomorrow), accent)
-            -1L -> CountWord(stringResource(R.string.list_yesterday), scheme.onSurfaceVariant)
-            else -> {
-                Text(
-                    text = stringResource(
-                        if (isPast) R.string.card_caption_past else R.string.card_caption_future
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
+    when (days) {
+        0L -> CountWord(stringResource(R.string.widget_today), accent)
+        1L -> CountWord(stringResource(R.string.widget_tomorrow), accent)
+        -1L -> CountWord(stringResource(R.string.list_yesterday), scheme.onSurfaceVariant)
+        else -> {
+            // One horizontal line — caption, number, unit — instead of the old
+            // three-line stack, so a card is only as tall as its text column.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val caption = stringResource(
+                    if (isPast) R.string.card_caption_past else R.string.card_caption_future
                 )
+                if (caption.isNotBlank()) {
+                    Text(
+                        text = caption,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = scheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.width(4.dp))
+                }
                 Text(
                     text = abs(days).toString(),
-                    style = MaterialTheme.typography.displaySmall,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
                     color = if (isPast) scheme.onSurfaceVariant else accent,
                 )
+                Spacer(Modifier.width(4.dp))
                 Text(
                     text = stringResource(
                         if (isPast) R.string.card_unit_past else R.string.card_unit_future
                     ),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = scheme.onSurfaceVariant,
                 )
             }
@@ -196,7 +202,7 @@ private fun DayCount(days: Long, isPast: Boolean, accent: Color) {
 private fun CountWord(text: String, color: Color) {
     Text(
         text = text,
-        style = MaterialTheme.typography.headlineMedium,
+        style = MaterialTheme.typography.headlineSmall,
         color = color,
     )
 }

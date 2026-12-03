@@ -34,6 +34,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.zzpby.tickcount.R
 import io.github.zzpby.tickcount.domain.CountdownListEntry
 import io.github.zzpby.tickcount.domain.SearchScope
@@ -123,7 +124,7 @@ fun HomeScreen(
             SortButton(current = sortOrder, onPick = onSortChange)
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(6.dp))
 
         FilterRow(
             withinWeek = withinWeek,
@@ -225,20 +226,20 @@ private fun HomeHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Gutter, end = Gutter, top = 4.dp, bottom = 16.dp),
+            .padding(start = Gutter, end = Gutter, top = 2.dp, bottom = 8.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.headlineLarge.copy(lineHeight = 34.sp),
                 color = MaterialTheme.colorScheme.onSurface,
             )
             if (line.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(2.dp))
                 Text(
                     text = line,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -269,7 +270,7 @@ private fun FilterRow(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = Gutter, vertical = 8.dp),
+            .padding(horizontal = Gutter, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         FilterPill(
