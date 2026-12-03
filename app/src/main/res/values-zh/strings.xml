@@ -5,7 +5,21 @@
       倒数日 on a Chinese device, TickCount everywhere else. The icon artwork
       says 倒数日, so this keeps the icon and the label consistent.
     -->
-    <string name="app_name">倒数日</string>
+    <string name="app_name">到期管家</string>
+    <string name="field_action">到期前要做的操作</string>
+    <string name="field_action_placeholder">如：保号充值一次、登录一次、续费…</string>
+    <string name="field_category">分类</string>
+    <string name="field_cycle">顺延周期</string>
+    <string name="cycle_none">不顺延</string>
+    <string name="cycle_days">%1$d天</string>
+    <string name="cycle_year">1年</string>
+    <string name="cycle_custom">自定义</string>
+    <string name="field_cycle_custom">自定义周期（天）</string>
+    <string name="detail_done_extend">已完成，顺延一期</string>
+    <string name="detail_extend_30">顺延30天</string>
+    <string name="detail_extend_90">顺延90天</string>
+    <string name="detail_extend_365">顺延1年</string>
+    <string name="detail_new_date">新的到期日：%1$s</string>
 
     <!-- 操作 -->
     <string name="action_today">今天</string>
@@ -40,11 +54,11 @@
     <string name="countdown_line_format">%1$s年%2$s月%3$s日 %4$s时%5$s分%6$s秒</string>
 
     <!-- 编辑对话框 -->
-    <string name="dialog_new_title">新建倒数日</string>
-    <string name="dialog_edit_title">编辑倒数日</string>
+    <string name="dialog_new_title">新建到期事项</string>
+    <string name="dialog_edit_title">编辑到期事项</string>
     <string name="dialog_pick_month_title">跳转到</string>
     <string name="field_name">名称</string>
-    <string name="field_name_hint">生日、考试、旅行…</string>
+    <string name="field_name_hint">如：香港电话卡、域名、某软件会员…</string>
     <!-- 只为详情页保存的补充信息；下面那行说明它会出现在哪里 -->
     <string name="field_note">备注</string>
     <string name="field_note_placeholder">补充信息…</string>
@@ -305,6 +319,9 @@
     </plurals>
     <plurals name="widget_days_ago">
         <item quantity="other">已过去 %1$d 天</item>
+    </plurals>
+    <plurals name="widget_days_overdue">
+        <item quantity="other">已过期 %1$d 天</item>
     </plurals>
     <string name="widget_tomorrow">明天</string>
     <string name="widget_today">今天</string>
