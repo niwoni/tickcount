@@ -52,7 +52,7 @@ const val UPCOMING_WIDGET_ROWS = 4
 /** What the list widget spends on its heading strip, its own padding, and one row. */
 private const val UPCOMING_HEADER_DP = 18
 private const val UPCOMING_PADDING_DP = 16
-private const val UPCOMING_ROW_DP = 24
+private const val UPCOMING_ROW_DP = 42
 
 /**
  * How many rows a list widget [heightDp] tall has room for.
@@ -92,6 +92,26 @@ fun upcomingCountdowns(
         .filterNot { it.date.isBefore(today) }
         .sortedWith(compareBy({ it.epochDay }, { it.time }, { it.title }))
         .take(count)
+
+/**
+ * The countdowns the expiry list widget shows: overdue ones first (they are the ones
+ * that need doing), most overdue first, then the coming ones nearest first.
+ *
+ * Unlike [upcomingCountdowns], nothing is filtered out for being in the past: for an
+ * expiry tracker an item that went by unhandled is the most urgent thing on the list,
+ * not something to hide.
+ */
+fun widgetListCountdowns(
+    events: List<CountdownEvent>,
+    today: LocalDate,
+    count: Int,
+): List<CountdownEvent> {
+    val resolved = events.resolvedOn(today)
+    val byDate = compareBy<CountdownEvent>({ it.epochDay }, { it.time }, { it.title })
+    val overdue = resolved.filter { it.date.isBefore(today) }.sortedWith(byDate)
+    val coming = resolved.filterNot { it.date.isBefore(today) }.sortedWith(byDate)
+    return (overdue + coming).take(count)
+}
 
 /** How many of one calendar unit a countdown is worth. */
 data class UnitCount(val unit: CountdownUnit, val count: Long)
