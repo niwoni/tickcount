@@ -14,7 +14,7 @@ import io.github.zzpby.tickcount.data.EventStore
 import io.github.zzpby.tickcount.data.SettingsStore
 import io.github.zzpby.tickcount.domain.UPCOMING_WIDGET_ROWS
 import io.github.zzpby.tickcount.domain.daysFromToday
-import io.github.zzpby.tickcount.domain.upcomingCountdowns
+import io.github.zzpby.tickcount.domain.widgetListCountdowns
 import io.github.zzpby.tickcount.domain.upcomingRowsFor
 import java.time.LocalDate
 
@@ -31,6 +31,7 @@ private const val HEADER_TEXT_SP = 11f
 private const val TITLE_TEXT_SP = 13f
 private const val DAYS_TEXT_SP = 12f
 private const val EMPTY_TEXT_SP = 12f
+private const val ACTION_TEXT_SP = 11f
 
 /**
  * The list widget: what is coming next, one row each.
@@ -67,8 +68,15 @@ object UpcomingWidgets {
         R.id.upcoming_days_4,
     )
 
+    private val actionIds = intArrayOf(
+        R.id.upcoming_action_1,
+        R.id.upcoming_action_2,
+        R.id.upcoming_action_3,
+        R.id.upcoming_action_4,
+    )
+
     /** The quieter text: the heading, the day counts and the empty message. */
-    private val secondaryIds = daysIds + intArrayOf(
+    private val secondaryIds = daysIds + actionIds + intArrayOf(
         R.id.upcoming_header,
         R.id.upcoming_empty,
     )
@@ -104,9 +112,9 @@ object UpcomingWidgets {
         val room = upcomingRowsFor(heightDp)
 
         val today = LocalDate.now()
-        val next = upcomingCountdowns(EventStore(context).load(), today, UPCOMING_WIDGET_ROWS)
+        val next = widgetListCountdowns(EventStore(context).load(), today, UPCOMING_WIDGET_ROWS)
 
-        val views = RemoteViews(context.packageName, R.layout.widget_upcoming_v2)
+        val views = RemoteViews(context.packageName, R.layout.widget_upcoming_v3)
         val settings = SettingsStore(context).load()
         views.applyPalette(
             palette = widgetPalette(context, settings.widgetPanel),
@@ -135,6 +143,9 @@ object UpcomingWidgets {
         daysIds.forEach {
             views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, DAYS_TEXT_SP * scale)
         }
+        actionIds.forEach {
+            views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, ACTION_TEXT_SP * scale)
+        }
 
         rowIds.indices.forEach { index ->
             val event = next.getOrNull(index)?.takeIf { index < room }
@@ -145,6 +156,20 @@ object UpcomingWidgets {
             views.setViewVisibility(rowIds[index], View.VISIBLE)
             views.setTextViewText(titleIds[index], event.title)
             views.setTextViewText(daysIds[index], daysLabel(context, event, today))
+            // Urgency ink: overdue and due-today in red, a week or less in orange.
+            // Anything calmer keeps the palette colour applyPalette already sent.
+            val days = daysFromToday(event.date, today)
+            when {
+                days <= 0L -> views.setTextColor(
+                    daysIds[index], context.getColor(R.color.widget_urgent))
+                days <= 7L -> views.setTextColor(
+                    daysIds[index], context.getColor(R.color.widget_warning))
+            }
+            // The action line only takes room when the event names something to do.
+            val action = event.action.trim()
+            views.setTextViewText(actionIds[index], action)
+            views.setViewVisibility(
+                actionIds[index], if (action.isEmpty()) View.GONE else View.VISIBLE)
             // A request code per row as well as per widget: reusing one would leave every
             // row holding whichever countdown was written into it last.
             views.setOnClickPendingIntent(
@@ -169,6 +194,14 @@ object UpcomingWidgets {
      */
     private fun daysLabel(context: Context, event: CountdownEvent, today: LocalDate): String {
         val days = daysFromToday(event.date, today)
+        if (days < 0L) {
+            val overdue = -days
+            return context.resources.getQuantityString(
+                R.plurals.widget_days_overdue,
+                overdue.toInt(),
+                overdue.toInt(),
+            )
+        }
         val day = when (days) {
             0L -> context.getString(R.string.widget_today)
             1L -> context.getString(R.string.widget_tomorrow)
