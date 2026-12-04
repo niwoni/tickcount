@@ -28,10 +28,10 @@ private const val TAG = "TickCountWidget"
  * them itself, scaled by the text-size choice. Keep the two in step.
  */
 private const val HEADER_TEXT_SP = 11f
-private const val TITLE_TEXT_SP = 13f
-private const val DAYS_TEXT_SP = 12f
+private const val TITLE_TEXT_SP = 15f
+private const val DAYS_TEXT_SP = 15f
 private const val EMPTY_TEXT_SP = 12f
-private const val ACTION_TEXT_SP = 11f
+private const val ACTION_TEXT_SP = 15f
 
 /**
  * The list widget: what is coming next, one row each.
@@ -114,7 +114,7 @@ object UpcomingWidgets {
         val today = LocalDate.now()
         val next = widgetListCountdowns(EventStore(context).load(), today, UPCOMING_WIDGET_ROWS)
 
-        val views = RemoteViews(context.packageName, R.layout.widget_upcoming_v3)
+        val views = RemoteViews(context.packageName, R.layout.widget_upcoming_v4)
         val settings = SettingsStore(context).load()
         views.applyPalette(
             palette = widgetPalette(context, settings.widgetPanel),

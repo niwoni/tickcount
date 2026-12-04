@@ -52,7 +52,7 @@ const val UPCOMING_WIDGET_ROWS = 4
 /** What the list widget spends on its heading strip, its own padding, and one row. */
 private const val UPCOMING_HEADER_DP = 18
 private const val UPCOMING_PADDING_DP = 16
-private const val UPCOMING_ROW_DP = 42
+private const val UPCOMING_ROW_DP = 32
 
 /**
  * How many rows a list widget [heightDp] tall has room for.
