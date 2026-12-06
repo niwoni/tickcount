@@ -18,8 +18,8 @@
     -->
     <color name="widget_light_background">#FFFFFFFF</color>
     <color name="widget_light_outline">#FFE3DED3</color>
-    <color name="widget_light_text_primary">#FF1C1B18</color>
-    <color name="widget_light_text_secondary">#FF6F6A60</color>
+    <color name="widget_light_text_primary">#FF000000</color>
+    <color name="widget_light_text_secondary">#FF000000</color>
 
     <color name="widget_dark_background">#FF1D1C19</color>
     <color name="widget_dark_outline">#FF352F28</color>
