@@ -27,7 +27,7 @@ private const val TAG = "TickCountWidget"
  * launcher inflates for the first picture of a new widget; from then on this widget sends
  * them itself, scaled by the text-size choice. Keep the two in step.
  */
-private const val HEADER_TEXT_SP = 11f
+private const val HEADER_TEXT_SP = 12f
 private const val TITLE_TEXT_SP = 15f
 private const val DAYS_TEXT_SP = 15f
 private const val EMPTY_TEXT_SP = 12f
@@ -76,8 +76,13 @@ object UpcomingWidgets {
     )
 
     /** The quieter text: the heading, the day counts and the empty message. */
-    private val secondaryIds = daysIds + actionIds + intArrayOf(
-        R.id.upcoming_header,
+    private val headerIds = intArrayOf(
+        R.id.upcoming_header_project,
+        R.id.upcoming_header_note,
+        R.id.upcoming_header_days,
+    )
+
+    private val secondaryIds = daysIds + actionIds + headerIds + intArrayOf(
         R.id.upcoming_empty,
     )
 
@@ -114,7 +119,7 @@ object UpcomingWidgets {
         val today = LocalDate.now()
         val next = widgetListCountdowns(EventStore(context).load(), today, UPCOMING_WIDGET_ROWS)
 
-        val views = RemoteViews(context.packageName, R.layout.widget_upcoming_v4)
+        val views = RemoteViews(context.packageName, R.layout.widget_upcoming_v5)
         val settings = SettingsStore(context).load()
         views.applyPalette(
             palette = widgetPalette(context, settings.widgetPanel),
@@ -127,11 +132,9 @@ object UpcomingWidgets {
         // able to take them back to the sizes the layout names: an action that is never
         // sent leaves the launcher holding the previous update's size.
         val scale = settings.widgetTextSize.scale
-        views.setTextViewTextSize(
-            R.id.upcoming_header,
-            TypedValue.COMPLEX_UNIT_SP,
-            HEADER_TEXT_SP * scale,
-        )
+        headerIds.forEach {
+            views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, HEADER_TEXT_SP * scale)
+        }
         views.setTextViewTextSize(
             R.id.upcoming_empty,
             TypedValue.COMPLEX_UNIT_SP,
