@@ -9,6 +9,7 @@
     <string name="field_action">到期前要做的操作</string>
     <string name="field_action_placeholder">如：保号充值一次、登录一次、续费…</string>
     <string name="field_category">分类</string>
+    <string name="field_tag_options">已有标签</string>
     <string name="field_cycle">顺延周期</string>
     <string name="cycle_none">不顺延</string>
     <string name="cycle_days">%1$d天</string>

@@ -105,6 +105,8 @@ import java.time.ZoneOffset
 fun EventEditorScreen(
     initial: CountdownEvent,
     isNew: Boolean,
+    /** Tags at least one saved countdown carries: offered as one-tap options. */
+    existingTags: List<String> = emptyList(),
     onSave: (CountdownEvent) -> Unit,
     /** Asked instead of [onSave] when the batch switch is on: the whole batch, first in. */
     onSaveMany: (List<CountdownEvent>) -> Unit,
@@ -332,30 +334,35 @@ fun EventEditorScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                // Preset categories for expiry items: one tap adds it as the (single) category tag.
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.field_category),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(6.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    CountdownEvent.PRESET_CATEGORIES.forEach { cat ->
-                        val selected = cat in tags
-                        AssistChip(
-                            onClick = {
-                                tags = if (selected) {
-                                    ArrayList(tags - cat)
-                                } else {
-                                    // Category is single-choice: drop any other preset category first.
-                                    ArrayList(tags.filterNot { it in CountdownEvent.PRESET_CATEGORIES } + cat)
-                                }
-                            },
-                            label = {
-                                Text(if (selected) "✓ $cat" else cat)
-                            },
-                        )
+                // Tag options are whatever tags saved countdowns already carry: there are
+                // no built-in categories, a tag becomes an option by being used, and it
+                // stops being one when the last countdown carrying it goes away.
+                if (existingTags.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(R.string.field_tag_options),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        existingTags.forEach { tag ->
+                            val selected = tag in tags
+                            AssistChip(
+                                onClick = {
+                                    tags = if (selected) {
+                                        ArrayList(tags - tag)
+                                    } else if (tags.size < CountdownEvent.MAX_TAG_COUNT) {
+                                        ArrayList(tags + tag)
+                                    } else {
+                                        tags
+                                    }
+                                },
+                                label = {
+                                    Text(if (selected) "✓ $tag" else tag)
+                                },
+                            )
+                        }
                     }
                 }
 

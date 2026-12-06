@@ -278,6 +278,7 @@ fun TickCountApp(
                 editorOpen && editorEvent != null -> EventEditorScreen(
                     initial = editorEvent,
                     isNew = editorIsNew,
+                    existingTags = events.flatMap { it.tags }.distinct(),
                     onSave = { edited ->
                         viewModel.saveEvent(edited)
                         editorOpen = false

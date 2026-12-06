@@ -92,7 +92,6 @@ data class CountdownEvent(
         const val MAX_TAG_COUNT = 8
         const val MAX_NOTE_LENGTH = 2000
         const val MAX_ACTION_LENGTH = 500
-        val PRESET_CATEGORIES = listOf("手机卡", "域名", "软件", "账号")
         val CYCLE_OPTIONS = listOf(30, 90, 180, 365)
 
         fun newId(): String = UUID.randomUUID().toString()

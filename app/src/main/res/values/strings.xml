@@ -8,6 +8,7 @@
     <string name="field_action">Action before expiry</string>
     <string name="field_action_placeholder">e.g. top up to keep number, sign in once, renew…</string>
     <string name="field_category">Category</string>
+    <string name="field_tag_options">Tags in use</string>
     <string name="field_cycle">Renewal cycle</string>
     <string name="cycle_none">None</string>
     <string name="cycle_days">%1$d days</string>
