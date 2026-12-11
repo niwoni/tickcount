@@ -52,6 +52,22 @@ object UpcomingWidgets {
         R.id.upcoming_row_2,
         R.id.upcoming_row_3,
         R.id.upcoming_row_4,
+        R.id.upcoming_row_5,
+        R.id.upcoming_row_6,
+        R.id.upcoming_row_7,
+        R.id.upcoming_row_8,
+        R.id.upcoming_row_9,
+        R.id.upcoming_row_10,
+        R.id.upcoming_row_11,
+        R.id.upcoming_row_12,
+        R.id.upcoming_row_13,
+        R.id.upcoming_row_14,
+        R.id.upcoming_row_15,
+        R.id.upcoming_row_16,
+        R.id.upcoming_row_17,
+        R.id.upcoming_row_18,
+        R.id.upcoming_row_19,
+        R.id.upcoming_row_20,
     )
 
     private val titleIds = intArrayOf(
@@ -59,6 +75,22 @@ object UpcomingWidgets {
         R.id.upcoming_title_2,
         R.id.upcoming_title_3,
         R.id.upcoming_title_4,
+        R.id.upcoming_title_5,
+        R.id.upcoming_title_6,
+        R.id.upcoming_title_7,
+        R.id.upcoming_title_8,
+        R.id.upcoming_title_9,
+        R.id.upcoming_title_10,
+        R.id.upcoming_title_11,
+        R.id.upcoming_title_12,
+        R.id.upcoming_title_13,
+        R.id.upcoming_title_14,
+        R.id.upcoming_title_15,
+        R.id.upcoming_title_16,
+        R.id.upcoming_title_17,
+        R.id.upcoming_title_18,
+        R.id.upcoming_title_19,
+        R.id.upcoming_title_20,
     )
 
     private val daysIds = intArrayOf(
@@ -66,6 +98,22 @@ object UpcomingWidgets {
         R.id.upcoming_days_2,
         R.id.upcoming_days_3,
         R.id.upcoming_days_4,
+        R.id.upcoming_days_5,
+        R.id.upcoming_days_6,
+        R.id.upcoming_days_7,
+        R.id.upcoming_days_8,
+        R.id.upcoming_days_9,
+        R.id.upcoming_days_10,
+        R.id.upcoming_days_11,
+        R.id.upcoming_days_12,
+        R.id.upcoming_days_13,
+        R.id.upcoming_days_14,
+        R.id.upcoming_days_15,
+        R.id.upcoming_days_16,
+        R.id.upcoming_days_17,
+        R.id.upcoming_days_18,
+        R.id.upcoming_days_19,
+        R.id.upcoming_days_20,
     )
 
     private val actionIds = intArrayOf(
@@ -73,6 +121,22 @@ object UpcomingWidgets {
         R.id.upcoming_action_2,
         R.id.upcoming_action_3,
         R.id.upcoming_action_4,
+        R.id.upcoming_action_5,
+        R.id.upcoming_action_6,
+        R.id.upcoming_action_7,
+        R.id.upcoming_action_8,
+        R.id.upcoming_action_9,
+        R.id.upcoming_action_10,
+        R.id.upcoming_action_11,
+        R.id.upcoming_action_12,
+        R.id.upcoming_action_13,
+        R.id.upcoming_action_14,
+        R.id.upcoming_action_15,
+        R.id.upcoming_action_16,
+        R.id.upcoming_action_17,
+        R.id.upcoming_action_18,
+        R.id.upcoming_action_19,
+        R.id.upcoming_action_20,
     )
 
     /** The quieter text: the heading, the day counts and the empty message. */
@@ -119,7 +183,7 @@ object UpcomingWidgets {
         val today = LocalDate.now()
         val next = widgetListCountdowns(EventStore(context).load(), today, UPCOMING_WIDGET_ROWS)
 
-        val views = RemoteViews(context.packageName, R.layout.widget_upcoming_v5)
+        val views = RemoteViews(context.packageName, R.layout.widget_upcoming_v6)
         val settings = SettingsStore(context).load()
         views.applyPalette(
             palette = widgetPalette(context, settings.widgetPanel),

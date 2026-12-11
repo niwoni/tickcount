@@ -47,7 +47,7 @@ enum class CountdownUnit { YEAR, MONTH, DAY }
  * `RemoteViews` layout cannot be built to fit: there is no recycling and no measuring, so
  * the choice is between fixed rows and no rows.
  */
-const val UPCOMING_WIDGET_ROWS = 4
+const val UPCOMING_WIDGET_ROWS = 20
 
 /** What the list widget spends on its heading strip, its own padding, and one row. */
 private const val UPCOMING_HEADER_DP = 24
@@ -65,10 +65,13 @@ private const val UPCOMING_ROW_DP = 32
  * whatever height the widget has among themselves, so a widget showing fewer of them is
  * still a full widget rather than text stacked on top of an empty strip.
  */
-fun upcomingRowsFor(heightDp: Int): Int = when {
-    heightDp <= 0 -> UPCOMING_WIDGET_ROWS
-    else -> ((heightDp - UPCOMING_HEADER_DP - UPCOMING_PADDING_DP) / UPCOMING_ROW_DP)
-        .coerceIn(1, UPCOMING_WIDGET_ROWS)
+fun upcomingRowsFor(heightDp: Int): Int {
+    // Launchers misreport the height often enough — a tall widget claiming to be
+    // two rows tall — that hiding rows by it left the bottom half blank while
+    // countdowns went unshown. Every row is drawn; a widget too short for them
+    // clips at its own edge, which at least shows what fits.
+    @Suppress("UNUSED_PARAMETER") val reported = heightDp
+    return UPCOMING_WIDGET_ROWS
 }
 
 /**
