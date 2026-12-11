@@ -159,13 +159,17 @@ tasks.matching { it.name == "assembleRelease" }.configureEach {
     dependsOn(writeReleaseNotes)
 }
 
-// The launcher icon ships as base64 text beside the PNG it regenerates, because the
+// The launcher icon ships as base64 text under tools/, because the
 // channel that pushes source into this repository only carries text files. Decoding
 // runs before every build, so the PNG in the tree is always the current icon.
 val decodeLauncherIcon = tasks.register("decodeLauncherIcon") {
     group = "build"
     description = "Regenerates ic_launcher_foreground.png from its base64 copy."
-    val encoded = layout.projectDirectory.file(
+    val encoded = rootProject.layout.projectDirectory.file(
+        "tools/ic_launcher_foreground.png.b64"
+    )
+    // An earlier copy lived inside res/, where the resource merger rejects it.
+    val legacy = layout.projectDirectory.file(
         "src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png.b64"
     )
     val decoded = layout.projectDirectory.file(
@@ -178,6 +182,7 @@ val decodeLauncherIcon = tasks.register("decodeLauncherIcon") {
             encoded.asFile.readText().replace(Regex("\\s"), "")
         )
         decoded.asFile.writeBytes(bytes)
+        legacy.asFile.delete()
     }
 }
 
