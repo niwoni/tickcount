@@ -11,6 +11,7 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.File
+import java.util.Base64
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -173,7 +174,7 @@ val decodeLauncherIcon = tasks.register("decodeLauncherIcon") {
     inputs.file(encoded)
     outputs.file(decoded)
     doLast {
-        val bytes = java.util.Base64.getDecoder().decode(
+        val bytes = Base64.getDecoder().decode(
             encoded.asFile.readText().replace(Regex("\\s"), "")
         )
         decoded.asFile.writeBytes(bytes)
