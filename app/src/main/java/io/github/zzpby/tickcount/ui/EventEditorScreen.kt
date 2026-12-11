@@ -133,6 +133,12 @@ fun EventEditorScreen(
         )
     }
 
+    // A new countdown starts with no cycle picked at all — not even "none" — and
+    // cannot be saved until one is: the cycle is the decision the form exists for.
+    // Editing keeps whatever the countdown already has, "none" included.
+    var cycleChosen by rememberSaveable(initial.id) { mutableStateOf(!isNew) }
+    var cyclePrompt by rememberSaveable { mutableStateOf(false) }
+
     /** The cycle the form currently describes: the custom number while custom is on. */
     fun effectiveCycle(): Int? =
         if (cycleCustom) cycleCustomText.toIntOrNull()?.takeIf { it in 1..3650 } else cycleDays
@@ -280,11 +286,15 @@ fun EventEditorScreen(
                 // also has to be whole before it can be added.
                 enabled = title.isNotBlank() && (!batch || wholeBatch != null),
                 onClick = {
-                    val batch = wholeBatch
-                    if (batch == null) {
-                        onSave(filledIn())
+                    if (!cycleChosen || (cycleCustom && effectiveCycle() == null)) {
+                        cyclePrompt = true
                     } else {
-                        onSaveMany(batch)
+                        val batch = wholeBatch
+                        if (batch == null) {
+                            onSave(filledIn())
+                        } else {
+                            onSaveMany(batch)
+                        }
                     }
                 },
                 shape = PillShape,
@@ -296,6 +306,25 @@ fun EventEditorScreen(
                     )
                 )
             }
+        }
+
+        if (cyclePrompt) {
+            AlertDialog(
+                onDismissRequest = { cyclePrompt = false },
+                text = {
+                    Text(
+                        stringResource(
+                            if (!cycleChosen) R.string.cycle_required
+                            else R.string.cycle_custom_required
+                        )
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { cyclePrompt = false }) {
+                        Text(stringResource(R.string.action_ok))
+                    }
+                },
+            )
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -387,15 +416,15 @@ fun EventEditorScreen(
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AssistChip(
-                        onClick = { cycleCustom = false; cycleDays = null },
-                        label = { Text((if (!cycleCustom && cycleDays == null) "✓ " else "") + stringResource(R.string.cycle_none)) },
+                        onClick = { cycleChosen = true; cycleCustom = false; cycleDays = null },
+                        label = { Text((if (cycleChosen && !cycleCustom && cycleDays == null) "✓ " else "") + stringResource(R.string.cycle_none)) },
                     )
                     CountdownEvent.CYCLE_OPTIONS.forEach { days ->
                         AssistChip(
-                            onClick = { cycleCustom = false; cycleDays = days },
+                            onClick = { cycleChosen = true; cycleCustom = false; cycleDays = days },
                             label = {
                                 Text(
-                                    (if (!cycleCustom && cycleDays == days) "✓ " else "") +
+                                    (if (cycleChosen && !cycleCustom && cycleDays == days) "✓ " else "") +
                                         if (days == 365) stringResource(R.string.cycle_year)
                                         else stringResource(R.string.cycle_days, days)
                                 )
@@ -403,8 +432,16 @@ fun EventEditorScreen(
                         )
                     }
                     AssistChip(
-                        onClick = { cycleCustom = true },
-                        label = { Text((if (cycleCustom) "✓ " else "") + stringResource(R.string.cycle_custom)) },
+                        onClick = { cycleChosen = true; cycleCustom = true },
+                        label = { Text((if (cycleChosen && cycleCustom) "✓ " else "") + stringResource(R.string.cycle_custom)) },
+                    )
+                }
+                if (!cycleChosen) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.cycle_required_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
                 if (cycleCustom) {
