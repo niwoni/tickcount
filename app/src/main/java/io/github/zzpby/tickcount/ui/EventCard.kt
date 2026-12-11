@@ -116,8 +116,8 @@ fun EventCard(
             }
 
             Spacer(Modifier.height(1.dp))
-            // Date and tags share one line at one size: a third line for the tags made
-            // every card a line taller than the information it carried.
+            // Date and the action share one line at one size: what has to be done
+            // before the date is the useful half, tags stay in the editor.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = detailText,
@@ -126,10 +126,10 @@ fun EventCard(
                     overflow = TextOverflow.Ellipsis,
                     color = scheme.onSurfaceVariant,
                 )
-                if (event.tags.isNotEmpty()) {
+                if (event.action.isNotBlank()) {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = event.tags.joinToString("   "),
+                        text = event.action.trim(),
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
