@@ -5,7 +5,7 @@
       倒数日 on a Chinese device, TickCount everywhere else. The icon artwork
       says 倒数日, so this keeps the icon and the label consistent.
     -->
-    <string name="app_name">Dami</string>
+    <string name="app_name">Demi</string>
     <string name="field_action">到期前要做的操作</string>
     <string name="field_action_placeholder">如：保号充值一次、登录一次、续费…</string>
     <string name="field_category">分类</string>

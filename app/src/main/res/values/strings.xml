@@ -4,7 +4,7 @@
       The launcher label. Chinese devices show 倒数日 (see values-zh); this is
       the fallback for every other language.
     -->
-    <string name="app_name">Dami</string>
+    <string name="app_name">Demi</string>
     <string name="field_action">Action before expiry</string>
     <string name="field_action_placeholder">e.g. top up to keep number, sign in once, renew…</string>
     <string name="field_category">Category</string>
