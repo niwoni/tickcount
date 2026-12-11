@@ -150,15 +150,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * repeating until the new date is after today, so an overdue item lands in
      * the future rather than staying expired.
      */
-    fun extendEvent(id: String, days: Int, today: LocalDate) {
-        val event = _events.value.firstOrNull { it.id == id } ?: return
-        if (days <= 0) return
+    /** Extends and returns the new date, or null when nothing was extended. */
+    fun extendEvent(id: String, days: Int, today: LocalDate): LocalDate? {
+        val event = _events.value.firstOrNull { it.id == id } ?: return null
+        if (days <= 0) return null
         var next = event.date.plusDays(days.toLong())
         while (!next.isAfter(today)) {
             next = next.plusDays(days.toLong())
         }
         // A renewed item is a fresh cycle: clear yearly-repeat/lunar so the stored date is the real one.
         saveEvent(event.copy(date = next, repeatsYearly = false, lunarMonth = null, lunarDay = null, lunarLeap = false))
+        return next
     }
 
     fun togglePin(id: String) {

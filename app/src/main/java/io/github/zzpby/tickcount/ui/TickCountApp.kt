@@ -21,6 +21,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -41,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.zzpby.tickcount.R
+import kotlinx.coroutines.launch
 import io.github.zzpby.tickcount.data.AppLanguage
 import io.github.zzpby.tickcount.data.CountdownEvent
 import io.github.zzpby.tickcount.domain.SearchScope
@@ -174,10 +180,17 @@ fun TickCountApp(
         }
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val extendedFormat = stringResource(R.string.detail_extended_to)
+    val undoLabel = stringResource(R.string.action_undo)
+    val extendDateFormatter = rememberDateFormatter(R.string.date_format_full)
+
     val uriHandler = LocalUriHandler.current
     val linkUrl = stringResource(R.string.about_link_url)
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             // The home screen sets its own title in the content, and its add button now
             // sits beside that title. A bar there would be an empty 56dp strip above the
@@ -304,7 +317,28 @@ fun TickCountApp(
                     event = detailEvent,
                     now = now,
                     onTogglePin = { viewModel.togglePin(detailEvent.id) },
-                    onExtend = { days -> viewModel.extendEvent(detailEvent.id, days, today) },
+                    onExtend = { days ->
+                        // Extending leaves the page at once: the button staying put
+                        // under the finger stacked a cycle per stray tap. The way
+                        // back is the undo on the list, not another tap here.
+                        val previous = viewModel.event(detailEvent.id)
+                        val newDate = viewModel.extendEvent(detailEvent.id, days, today)
+                        detailId = null
+                        if (previous != null && newDate != null) {
+                            scope.launch {
+                                val result = snackbarHostState.showSnackbar(
+                                    message = extendedFormat.format(
+                                        newDate.format(extendDateFormatter)
+                                    ),
+                                    actionLabel = undoLabel,
+                                    duration = SnackbarDuration.Long,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) {
+                                    viewModel.saveEvent(previous)
+                                }
+                            }
+                        }
+                    },
                 )
 
                 screen == AppScreen.HOME -> HomeScreen(
