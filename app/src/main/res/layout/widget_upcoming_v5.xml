@@ -16,7 +16,7 @@
     <!-- Column headings, aligned with the row columns below: name, note, days left. -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="18dp"
+        android:layout_height="24dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 

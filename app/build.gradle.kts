@@ -158,6 +158,32 @@ tasks.matching { it.name == "assembleRelease" }.configureEach {
     dependsOn(writeReleaseNotes)
 }
 
+// The launcher icon ships as base64 text beside the PNG it regenerates, because the
+// channel that pushes source into this repository only carries text files. Decoding
+// runs before every build, so the PNG in the tree is always the current icon.
+val decodeLauncherIcon = tasks.register("decodeLauncherIcon") {
+    group = "build"
+    description = "Regenerates ic_launcher_foreground.png from its base64 copy."
+    val encoded = layout.projectDirectory.file(
+        "src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png.b64"
+    )
+    val decoded = layout.projectDirectory.file(
+        "src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png"
+    )
+    inputs.file(encoded)
+    outputs.file(decoded)
+    doLast {
+        val bytes = java.util.Base64.getDecoder().decode(
+            encoded.asFile.readText().replace(Regex("\\s"), "")
+        )
+        decoded.asFile.writeBytes(bytes)
+    }
+}
+
+tasks.matching { it.name == "preBuild" }.configureEach {
+    dependsOn(decodeLauncherIcon)
+}
+
 android {
     namespace = "io.github.zzpby.tickcount"
     compileSdk = 37
@@ -177,8 +203,8 @@ android {
         // last two digits — 2026.11.07.1 becomes 26110701 — except that it must never go
         // backwards: 2026.10.24.2 had been built and installed as 26102402 before that release
         // was withdrawn, so its replacement took 26102403 rather than the formula's 26102401.
-        versionCode = 26121001
-        versionName = "2026.12.10.1"
+        versionCode = 26121002
+        versionName = "2026.12.10.2"
     }
 
     signingConfigs {

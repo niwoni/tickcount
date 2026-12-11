@@ -50,7 +50,7 @@ enum class CountdownUnit { YEAR, MONTH, DAY }
 const val UPCOMING_WIDGET_ROWS = 4
 
 /** What the list widget spends on its heading strip, its own padding, and one row. */
-private const val UPCOMING_HEADER_DP = 18
+private const val UPCOMING_HEADER_DP = 24
 private const val UPCOMING_PADDING_DP = 16
 private const val UPCOMING_ROW_DP = 32
 
