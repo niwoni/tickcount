@@ -27,11 +27,11 @@ private const val TAG = "TickCountWidget"
  * launcher inflates for the first picture of a new widget; from then on this widget sends
  * them itself, scaled by the text-size choice. Keep the two in step.
  */
-private const val HEADER_TEXT_SP = 12f
-private const val TITLE_TEXT_SP = 15f
-private const val DAYS_TEXT_SP = 15f
+private const val HEADER_TEXT_SP = 14f
+private const val TITLE_TEXT_SP = 13f
+private const val DAYS_TEXT_SP = 13f
 private const val EMPTY_TEXT_SP = 12f
-private const val ACTION_TEXT_SP = 15f
+private const val ACTION_TEXT_SP = 13f
 
 /**
  * The list widget: what is coming next, one row each.

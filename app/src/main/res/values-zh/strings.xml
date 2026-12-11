@@ -309,7 +309,7 @@
     <string name="widget_upcoming_description">接下来要数的几天，一行一个。</string>
     <string name="widget_upcoming_header">接下来</string>
     <string name="widget_col_project">项目</string>
-    <string name="widget_col_note">备注</string>
+    <string name="widget_col_note">操作</string>
     <string name="widget_col_days">剩余天数</string>
     <string name="widget_upcoming_empty">还没有要数的日子</string>
     <string name="widget_config_title">选择倒数日</string>
